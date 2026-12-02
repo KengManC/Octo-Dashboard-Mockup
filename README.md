@@ -22,8 +22,7 @@ so it follows the user's light or dark theme. The charts are lightweight SVG com
 
 ## Run / deploy
 
-1. Set `environmentUrl` in `app.config.json` to your environment, e.g. `https://<env-id>.apps.dynatrace.com/`.
-   The current value is a placeholder.
+1. `environmentUrl` in `app.config.json` points to `https://rha75589.apps.dynatrace.com/`.
 2. Install and run locally. The dev server signs you in through SSO:
    ```bash
    npm install
@@ -36,3 +35,17 @@ so it follows the user's light or dark theme. The charts are lightweight SVG com
 
 The required scopes are declared in `app.config.json`: metrics, entities, events, logs and buckets read.
 They are only used when the live data toggle is on. dt-app recommends Node.js 24.
+
+## Automated deployment (GitHub Actions)
+
+`.github/workflows/deploy.yml` builds and type-checks every pull request into `main`.
+It deploys to `https://rha75589.apps.dynatrace.com` on every push to `main`, which includes merging a PR,
+and on manual runs.
+
+Before the first deploy, add **one** of these as repository secrets (Settings → Secrets and variables → Actions):
+
+* `DT_APP_PLATFORM_TOKEN`: a platform token with scope `app-engine:apps:install`
+  (Dynatrace → Account Management → Identity & access management → Platform tokens), **or**
+* `DT_APP_OAUTH_CLIENT_ID` and `DT_APP_OAUTH_CLIENT_SECRET`: an OAuth client with scope `app-engine:apps:install`.
+
+To redeploy a change, bump `app.version` in `app.config.json`. App Engine rejects a version that is already installed.

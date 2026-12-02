@@ -1,5 +1,5 @@
 {
-  "environmentUrl": "https://abc12345.apps.dynatrace.com/",
+  "environmentUrl": "https://rha75589.apps.dynatrace.com/",
   "app": {
     "id": "my.cimb.octo.ops.dashboard",
     "name": "Octo Ops Dashboard",
