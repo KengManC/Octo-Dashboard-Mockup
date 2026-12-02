@@ -4,13 +4,28 @@
     "id": "my.cimb.octo.ops.dashboard",
     "name": "Octo Ops Dashboard",
     "version": "0.1.0",
-    "description": "CIMB Octo end-to-end customer journey, AI Ops correlation and executive mobile dashboard (mocked data with optional live Grail data).",
+    "description": "CIMB Octo AI Ops journey and executive mobile dashboards",
     "scopes": [
-      { "name": "storage:logs:read", "comment": "Read logs (optional live data)" },
-      { "name": "storage:buckets:read", "comment": "Read Grail buckets for live data" },
-      { "name": "storage:metrics:read", "comment": "Service and host metrics for live data" },
-      { "name": "storage:entities:read", "comment": "Resolve service and host names" },
-      { "name": "storage:events:read", "comment": "Read Davis problems for live data" }
+      {
+        "name": "storage:logs:read",
+        "comment": "Read logs (optional live data)"
+      },
+      {
+        "name": "storage:buckets:read",
+        "comment": "Read Grail buckets for live data"
+      },
+      {
+        "name": "storage:metrics:read",
+        "comment": "Service and host metrics for live data"
+      },
+      {
+        "name": "storage:entities:read",
+        "comment": "Resolve service and host names"
+      },
+      {
+        "name": "storage:events:read",
+        "comment": "Read Davis problems for live data"
+      }
     ]
   }
 }
