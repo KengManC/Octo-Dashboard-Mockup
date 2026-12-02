@@ -1,0 +1,60 @@
+name: Build & deploy Dynatrace app
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DT_APP_SUPPRESS_NODE_WARNING: 'true'
+  DT_APP_DISABLE_TELEMETRY: 'true'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx dt-app build
+
+  deploy:
+    # Deploy only when changes land on main (i.e. after the PR is merged) or on manual run.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: dynatrace-rha75589
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Deploy to https://rha75589.apps.dynatrace.com
+        env:
+          # Either a platform token with scope app-engine:apps:install ...
+          DT_APP_PLATFORM_TOKEN: ${{ secrets.DT_APP_PLATFORM_TOKEN }}
+          # ... or an OAuth client with scope app-engine:apps:install
+          DT_APP_OAUTH_CLIENT_ID: ${{ secrets.DT_APP_OAUTH_CLIENT_ID }}
+          DT_APP_OAUTH_CLIENT_SECRET: ${{ secrets.DT_APP_OAUTH_CLIENT_SECRET }}
+        run: |
+          if [ -z "$DT_APP_PLATFORM_TOKEN" ]; then unset DT_APP_PLATFORM_TOKEN; fi
+          if [ -z "$DT_APP_PLATFORM_TOKEN" ] && [ -z "$DT_APP_OAUTH_CLIENT_ID" ]; then
+            echo "::error::Set the DT_APP_PLATFORM_TOKEN secret (or DT_APP_OAUTH_CLIENT_ID/SECRET) for this repository."
+            exit 1
+          fi
+          npx dt-app deploy
