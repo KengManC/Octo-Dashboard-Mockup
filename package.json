@@ -1,0 +1,41 @@
+{
+  "name": "octo-ops-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CIMB Octo AI Ops & Executive dashboard - Dynatrace SaaS custom app (mocked data with optional live DQL)",
+  "scripts": {
+    "start": "dt-app dev",
+    "build": "dt-app build",
+    "deploy": "dt-app deploy",
+    "lint": "eslint ui",
+    "typecheck": "tsc -p ui --noEmit",
+    "uninstall": "dt-app uninstall",
+    "generate:function": "dt-app generate function",
+    "info": "dt-app info",
+    "help": "dt-app help"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@dynatrace-sdk/app-environment": "^1.1.6",
+    "@dynatrace-sdk/client-query": "^1.29.0",
+    "@dynatrace-sdk/error-handlers": "^1.3.3",
+    "@dynatrace-sdk/navigation": "^2.3.2",
+    "@dynatrace-sdk/react-hooks": "^1.15.4",
+    "@dynatrace-sdk/units": "^1.5.0",
+    "@dynatrace-sdk/user-preferences": "^1.1.6",
+    "@dynatrace/strato-components": "^3.19.0",
+    "@dynatrace/strato-components-preview": "^3.4.1",
+    "@dynatrace/strato-design-tokens": "^1.8.1",
+    "@dynatrace/strato-icons": "^2.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-intl": "^7.1.14",
+    "react-router-dom": "^6.30.6"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "dt-app": "^1.21.0",
+    "typescript": "^5.9.3"
+  }
+}
