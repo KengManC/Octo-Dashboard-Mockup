@@ -3,3 +3,4 @@ dist/
 .dt-app/
 *.log
 .env
+out/
