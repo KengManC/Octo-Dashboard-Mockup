@@ -48,7 +48,8 @@ Before the first deploy, add **one** of these as repository secrets (Settings �
   (Dynatrace → Account Management → Identity & access management → Platform tokens), **or**
 * `DT_APP_OAUTH_CLIENT_ID` and `DT_APP_OAUTH_CLIENT_SECRET`: an OAuth client with scope `app-engine:apps:install`.
 
-Every workflow run also saves the uploadable app package. Open the run under the **Actions** tab and download
+Every run on `main` (and every manual run) also saves the uploadable app package. Pull request runs only check
+that the app builds, because packaging needs the Dynatrace credentials. Open the run under the **Actions** tab and download
 `octo-ops-dashboard-<version>` from the **Artifacts** section at the bottom. GitHub delivers it as a zip that contains
 `artifact.zip`: unzip it once, then upload `artifact.zip` to Dynatrace (Hub → upload custom app). To build the same
 package locally, run `npx dt-app deploy --dry-run`; it is saved to `out/artifact.zip`.

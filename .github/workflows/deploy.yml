@@ -21,6 +21,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,10 +30,43 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      # Builds and validates the app, and saves the uploadable package to out/artifact.zip
+      - run: npx dt-app build
+
+  deploy:
+    # Runs when changes land on main (i.e. after a PR is merged) or on a manual run.
+    # It needs the Dynatrace credentials, so the app package (zip) is also built here:
+    # dt-app's packaging step does not finish without them.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dynatrace-rha75589
+    env:
+      # Either a platform token with scope app-engine:apps:install ...
+      DT_APP_PLATFORM_TOKEN: ${{ secrets.DT_APP_PLATFORM_TOKEN }}
+      # ... or an OAuth client with scope app-engine:apps:install
+      DT_APP_OAUTH_CLIENT_ID: ${{ secrets.DT_APP_OAUTH_CLIENT_ID }}
+      DT_APP_OAUTH_CLIENT_SECRET: ${{ secrets.DT_APP_OAUTH_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check Dynatrace credentials
+        run: |
+          if [ -z "$DT_APP_PLATFORM_TOKEN" ] && [ -z "$DT_APP_OAUTH_CLIENT_ID" ]; then
+            echo "::error::Set the DT_APP_PLATFORM_TOKEN secret (or DT_APP_OAUTH_CLIENT_ID/SECRET) for this repository."
+            exit 1
+          fi
+      # Builds and validates the app and saves the uploadable package to out/artifact.zip,
       # without deploying anything.
       - name: Build app package (zip)
-        run: npx dt-app deploy --dry-run --non-interactive
+        timeout-minutes: 5
+        run: |
+          if [ -z "$DT_APP_PLATFORM_TOKEN" ]; then unset DT_APP_PLATFORM_TOKEN; fi
+          npx dt-app deploy --dry-run --non-interactive
       - name: Read app version
         id: version
         run: echo "version=$(node -p "require('./app.config.json').app.version")" >> "$GITHUB_OUTPUT"
@@ -43,31 +77,8 @@ jobs:
           path: out/artifact.zip
           if-no-files-found: error
           retention-days: 30
-
-  deploy:
-    # Deploy only when changes land on main (i.e. after the PR is merged) or on manual run.
-    if: github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    environment: dynatrace-rha75589
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
       - name: Deploy to https://rha75589.apps.dynatrace.com
-        env:
-          # Either a platform token with scope app-engine:apps:install ...
-          DT_APP_PLATFORM_TOKEN: ${{ secrets.DT_APP_PLATFORM_TOKEN }}
-          # ... or an OAuth client with scope app-engine:apps:install
-          DT_APP_OAUTH_CLIENT_ID: ${{ secrets.DT_APP_OAUTH_CLIENT_ID }}
-          DT_APP_OAUTH_CLIENT_SECRET: ${{ secrets.DT_APP_OAUTH_CLIENT_SECRET }}
+        timeout-minutes: 5
         run: |
           if [ -z "$DT_APP_PLATFORM_TOKEN" ]; then unset DT_APP_PLATFORM_TOKEN; fi
-          if [ -z "$DT_APP_PLATFORM_TOKEN" ] && [ -z "$DT_APP_OAUTH_CLIENT_ID" ]; then
-            echo "::error::Set the DT_APP_PLATFORM_TOKEN secret (or DT_APP_OAUTH_CLIENT_ID/SECRET) for this repository."
-            exit 1
-          fi
-          npx dt-app deploy
+          npx dt-app deploy --non-interactive
