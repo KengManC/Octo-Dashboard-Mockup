@@ -3,7 +3,7 @@
   "app": {
     "id": "my.cimb.octo.ops.dashboard",
     "name": "Octo Ops Dashboard",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "CIMB Octo AI Ops journey and executive mobile dashboards",
     "scopes": [
       {
